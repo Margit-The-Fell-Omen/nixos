@@ -7,7 +7,7 @@
 
     #liveWallpaper = "3578156286";
 
-    background = ./wallpaper2.jpg;
+    background = ./wallpaper.jpg;
     backgroundSha256 = "";
 
     "base00" = "050506";

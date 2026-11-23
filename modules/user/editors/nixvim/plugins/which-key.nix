@@ -27,6 +27,10 @@
                         __unkeyed = "<leader>x";
                         desc = "Trouble";
                     }
+                    {
+                        __unkeyed = "<leader>m";
+                        desc = "[M]arkdown";
+                    }
                 ];
             };
         };

@@ -5,6 +5,7 @@
         ./dadbod.nix
         ./git.nix
         ./lsp.nix
+        ./markdown.nix
         ./misc.nix
         ./telescope.nix
         ./treesitter.nix

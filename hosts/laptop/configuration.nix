@@ -5,31 +5,35 @@
     ...
 }: {
     config = {
-        # Here you set all the (host/system)-wide settings
         environment.systemPackages = [
             pkgs.cmake
-            pkgs.libgcc
             pkgs.llvmPackages_20.systemLibcxxClang
             pkgs.qtcreator
             pkgs.steam
+            pkgs.opencode
+            pkgs.obsidian
+            pkgs.jetbrains.idea
+            pkgs.qbittorrent
+            pkgs.tree
+            pkgs.brightnessctl
+            pkgs.libreoffice
         ];
 
         virtualisation.docker.enable = true;
+        networking.firewall.trustedInterfaces = ["docker0" "br-+"];
+        virtualisation.docker.daemon.settings.icc = true;
+        virtualisation.libvirtd.qemu.swtpm.enable = true;
         users.users.ushki.extraGroups = ["docker"];
 
-        # Enable Steam
         programs.steam = {
             enable = true;
-            # Open ports in the firewall for Steam Remote Play (optional)
             remotePlay.openFirewall = true;
-            # Open ports for Source Dedicated Server (optional)
             dedicatedServer.openFirewall = true;
         };
 
         hardware.nvidia-container-toolkit.enable = lib.mkForce false;
 
         hostSettings = {
-            # Users to create on the machine (you will need to create `home-{username}.nix` files for each such user)
             users = [
                 {
                     name = "ushki";
@@ -37,60 +41,41 @@
                 }
             ];
 
+            virtualization.libvirt.enable = true;
+
             hardware = {
                 graphics = {
-                    # Enable nVidia GPU support
                     nvidia.enable = false;
-
-                    # Enable AMD GPU support
                     amd.enable = true;
                 };
 
-                # Configure various laptop-related features, like nVidia Prime
-                # If you enable this and you have a dual GPU setup with nVidia
-                # You must set `hardware.nvidia.prime.{nvidiaBusId,amdgpuBusId,intelBusId}` to appropriate values
                 laptop.enable = false;
 
-                # Enable Bluetooth support
                 bluetooth.enable = true;
             };
 
-            # Enable audio through pipewire
             audio.enable = true;
 
-            # Enable host-wide Hyprland settings (is required to enable on per-user basis)
+            mullvad.enable = true;
+
             desktop.hyprland.enable = true;
 
-            # Enable SDDM
             sddm.enable = true;
 
-            # Styling-related features
             styling = {
-                # Enable styling through Stylix
                 enable = true;
 
-                # Host-wide theme to use, see `../../modules/themes/`
-                theme = "cyberpunk";
+                theme = "signalis";
 
-                # Host-wide font configuration
                 fonts = {
                     serif = {
                         name = "Fira Sans";
                         package = pkgs.fira-sans;
                     };
-                    # sansSerif = ... # same options
-                    # monospace = ... # same options
-                    # emoji = ... # same options
                 };
 
-                # Enable splash screen on load instead of raw TTY
                 plymouth.enable = true;
 
-                # Theme for splash screen, see `../../modules/system/styling/plymouth/themes/`
-                # By default, shows NixOS logo
-                # plymouth.theme = "ecorp-glitch";
-
-                # GRUB theme to use, see `../../modules/system/styling/grub/themes/`
                 grub.theme = "cybergrub-2077";
             };
         };
