@@ -22,25 +22,30 @@ if [ "$(id -u)" -ne 0 ]; then
     exec sudo -- bash "$(readlink -f "$0")" "$@"
 fi
 
-log="$(journalctl -b -u dbus-broker.service --no-pager 2>/dev/null || true)"
+boot_log="$(journalctl -b --no-pager 2>/dev/null || true)"
+unit_log="$(journalctl -b -u dbus-broker.service --no-pager 2>/dev/null || true)"
 
-if [ -z "$log" ]; then
-    echo "No dbus-broker log found for this boot." >&2
-    echo "Try: journalctl -b -u dbus-broker.service --no-pager" >&2
+if [ -z "$boot_log" ] && [ -z "$unit_log" ]; then
+    echo "No journal found for this boot." >&2
+    echo "Try: journalctl -b --no-pager" >&2
     exit 1
 fi
 
 mapfile -t bad_files < <(
-    printf '%s\n' "$log" \
+    printf '%s\n' "$boot_log" \
         | sed -n 's/.*Invalid XML in \([^ ]*\).*/\1/p' \
         | sort -u
 )
 
 if [ "${#bad_files[@]}" -eq 0 ]; then
-    echo "No 'Invalid XML in ...' paths found in the dbus-broker log." >&2
+    echo "No 'Invalid XML in ...' paths found in the boot journal." >&2
     echo
-    echo "Last lines of the log:"
-    printf '%s\n' "$log" | tail -n 40 >&2
+    echo "Last dbus-broker lines:"
+    if [ -n "$unit_log" ]; then
+        printf '%s\n' "$unit_log" | tail -n 40 >&2
+    else
+        printf '%s\n' "$boot_log" | grep -i dbus | tail -n 40 >&2 || true
+    fi
     echo
     echo "If the log mentions /etc/machine-id, check:" >&2
     echo "    ls -l /etc/machine-id /var/lib/dbus/machine-id" >&2
