@@ -122,5 +122,17 @@
             firewall.enable = false;
         };
         services.fstrim.enable = true;
+
+        # NixOS 26.05 switched the default D-Bus implementation from `dbus`
+        # to `dbus-broker` (nixpkgs PR #512050).  dbus-broker is much stricter
+        # than the old daemon: one invalid or empty D-Bus policy drop-in in
+        # the system path makes it abort, which takes down the whole system
+        # bus.  NetworkManager, logind, SDDM, Bluetooth, etc. then fail too,
+        # which is why networking and the graphical session stop working.
+        #
+        # A known trigger is an empty `nvidia-dbus.conf` shipped by the
+        # NVIDIA driver.  Keep the classic daemon until the closure has been
+        # checked with `journalctl -b -u dbus-broker` for `Invalid XML in ...`.
+        services.dbus.implementation = "dbus";
     };
 }
