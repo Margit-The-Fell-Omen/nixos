@@ -73,7 +73,21 @@ for path in "${bad_files[@]}"; do
     backup="$backup_dir/$(printf '%s' "$target" | tr '/' '_')"
     cp -a "$target" "$backup"
     chmod u+w "$target"
-    printf '<busconfig>\n</busconfig>\n' > "$target"
+    if [ "$(basename "$target")" = "nvidia-dbus.conf" ]; then
+        cat > "$target" <<'EOF'
+<busconfig>
+  <type>system</type>
+  <policy user="root">
+    <allow own="nvidia.powerd.server"/>
+  </policy>
+  <policy context="default">
+    <allow send_destination="nvidia.powerd.server"/>
+  </policy>
+</busconfig>
+EOF
+    else
+        printf '<busconfig>\n</busconfig>\n' > "$target"
+    fi
     chmod 0444 "$target"
     echo "  -> replaced with a minimal valid policy (backup: $backup)"
     fixed=$((fixed + 1))
