@@ -32,7 +32,7 @@ fi
 
 mapfile -t bad_files < <(
     printf '%s\n' "$log" \
-        | sed -n 's/.*Invalid XML in \([^ ]*\) .*/\1/p' \
+        | sed -n 's/.*Invalid XML in \([^ ]*\).*/\1/p' \
         | sort -u
 )
 
@@ -97,6 +97,12 @@ if systemctl is-active --quiet dbus-broker.service; then
 else
     echo "D-Bus system bus is still not running. Status:" >&2
     systemctl status dbus-broker.service --no-pager >&2 || true
+    echo
+    echo "Fallback: start the classic daemon manually to get networking back:" >&2
+    echo "    sudo systemctl stop dbus.socket dbus-broker.service" >&2
+    echo "    sudo rm -f /run/dbus/system_bus_socket" >&2
+    echo "    sudo /run/current-system/sw/bin/dbus-daemon --system --fork" >&2
+    echo "    sudo systemctl restart NetworkManager" >&2
 fi
 
 systemctl restart NetworkManager.service 2>/dev/null || true
